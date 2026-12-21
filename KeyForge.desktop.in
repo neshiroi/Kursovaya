@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=KeyForge @label@
+Exec="@CMAKE_CURRENT_BINARY_DIR@/@binary@"
+Icon=@CMAKE_CURRENT_SOURCE_DIR@/resources/icons/brand.svg
+Terminal=false
+Categories=Utility;
+StartupNotify=true

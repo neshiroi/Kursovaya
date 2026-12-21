@@ -1,0 +1,17 @@
+/build/
+/build-*/
+/cmake-build-*/
+/CMakeUserPresets.json
+/compile_commands.json
+
+/.vscode/
+/.idea/
+/.qtcreator/
+*.user
+*.user.*
+
+*.kfb
+auth.bin
+accounts.dat
+hotp_export.dat
+.env
