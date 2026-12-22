@@ -1,0 +1,22 @@
+services:
+  keyforge:
+    hostname: ${HOSTNAME:?Set HOSTNAME to the local hostname}
+    environment:
+      QT_QPA_PLATFORM: xcb
+      QT_X11_NO_MITSHM: "1"
+      DISPLAY: ${DISPLAY:?Start from an X11 desktop}
+      XAUTHORITY: /run/keyforge/Xauthority
+    volumes: !override
+      - keyforge-data:/data
+      - type: bind
+        source: /tmp/.X11-unix
+        target: /tmp/.X11-unix
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${XAUTHORITY:-${HOME}/.Xauthority}
+        target: /run/keyforge/Xauthority
+        read_only: true
+        bind:
+          create_host_path: false

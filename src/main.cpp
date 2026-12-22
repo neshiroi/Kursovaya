@@ -1,5 +1,14 @@
 #ifdef KEYFORGE_COMMISSION
 #include "ui/commission.h"
+#include <QTimer>
+#include <csignal>
+
+static volatile std::sig_atomic_t stopRequested = 0;
+
+static void requestStop(int)
+{
+    stopRequested = 1;
+}
 #else
 #include "ui/application.h"
 #endif
@@ -21,6 +30,14 @@ int main(int argc, char *argv[])
 
 #ifdef KEYFORGE_COMMISSION
     QApplication::setApplicationName("KeyForgeCommission");
+    std::signal(SIGTERM, requestStop);
+    std::signal(SIGINT, requestStop);
+    QTimer shutdown;
+    QObject::connect(&shutdown, &QTimer::timeout, &app, [] {
+        if (stopRequested)
+            QCoreApplication::exit(0);
+    });
+    shutdown.start(250);
     return runCommission(app, QStandardPaths::writableLocation(QStandardPaths::AppDataLocation));
 #else
     QApplication::setApplicationName("KeyForge");

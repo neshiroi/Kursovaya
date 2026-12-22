@@ -1,0 +1,14 @@
+**
+!CMakeLists.txt
+!KeyForge.desktop.in
+!include/
+!include/**/*.h
+!src/
+!src/**/*.cpp
+!database/
+!database/setup.sql
+!database/migrations/*.sql
+!resources/
+!resources/resources.qrc
+!resources/style.qss
+!resources/icons/*.svg

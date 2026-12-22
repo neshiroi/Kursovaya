@@ -2,7 +2,44 @@
 
 Приложение для Linux, которое хранит аккаунты в локальной базе PostgreSQL и генерирует одноразовые коды TOTP и HOTP. Для работы с кодами интернет не нужен.
 
-## Сборка на Ubuntu 24.04
+## Запуск в Docker на Linux
+
+В одном контейнере запускаются графическое приложение с учебными аккаунтами и PostgreSQL 16. Нужны Docker Engine, Buildx и Docker Compose v2. На Ubuntu 24.04 их можно установить командой `sudo apt install docker.io docker-buildx docker-compose-v2`.
+
+Выполняйте команды из корня проекта в терминале графического сеанса от пользователя с доступом к Docker. Если `id -u` отличается от `1000`, перед запуском выполните `export KEYFORGE_UID=$(id -u)`.
+
+**Wayland**
+
+```bash
+docker compose up --build
+```
+
+**X11 или XWayland** (Compose 2.24.4 и новее)
+
+```bash
+HOSTNAME="$(hostname)" docker compose -f docker-compose.yml -f docker-compose.x11.yml up --build
+```
+
+При первом запуске задайте мастер-пароль от 8 символов, затем отдельный пароль резервной копии и нажмите **Создать аккаунты и копию**. Появятся четыре аккаунта TOTP и два HOTP.
+
+Для остановки закройте окно или нажмите `Ctrl+C` в терминале. Для повторного запуска используйте ту же команду без `--build`. База и начальная резервная копия сохраняются в томе `keyforge-data`. Команда `docker compose down -v` удаляет том вместе с данными.
+
+<details>
+<summary>Запуск на Wayland без Compose</summary>
+
+Соберите образ один раз. Для последующих запусков достаточно команды `docker run`. В этом варианте используется отдельный том `keyforge-local-data`.
+
+```bash
+docker build --build-arg KEYFORGE_UID="$(id -u)" -t keyforge:local .
+docker run --rm --init --network none --stop-timeout 45 \
+  -v keyforge-local-data:/data \
+  --mount "type=bind,src=$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY,dst=/run/keyforge/wayland-0,readonly" \
+  -e QT_QPA_PLATFORM=wayland -e WAYLAND_DISPLAY=wayland-0 keyforge:local
+```
+
+</details>
+
+## Сборка без Docker на Ubuntu 24.04
 
 Выполните команды из корня проекта.
 
@@ -14,13 +51,13 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel 4
 ```
 
-## Быстрый запуск с учебными аккаунтами
+### Запуск с учебными аккаунтами
 
 ```bash
 ./build/keyforge_commission
 ```
 
-Запускайте от обычного пользователя. Программа сама подготовит отдельную базу PostgreSQL. При первом запуске задайте мастер-пароль длиной от 8 символов, затем пароль для резервной копии и нажмите **Создать аккаунты и копию**. Появятся четыре аккаунта TOTP и два HOTP. При следующем запуске данные сохранятся.
+Запускайте от обычного пользователя. Первоначальная настройка такая же, как в Docker. Программа создаёт отдельную базу PostgreSQL в каталоге данных пользователя.
 
 ## Как пользоваться
 

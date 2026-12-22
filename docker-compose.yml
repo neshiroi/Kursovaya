@@ -1,0 +1,23 @@
+services:
+  keyforge:
+    build:
+      context: .
+      args:
+        KEYFORGE_UID: ${KEYFORGE_UID:-1000}
+    init: true
+    network_mode: none
+    stop_grace_period: 45s
+    environment:
+      QT_QPA_PLATFORM: wayland
+      WAYLAND_DISPLAY: wayland-0
+    volumes:
+      - keyforge-data:/data
+      - type: bind
+        source: ${XDG_RUNTIME_DIR:-/run/user/1000}/${WAYLAND_DISPLAY:-wayland-0}
+        target: /run/keyforge/wayland-0
+        read_only: true
+        bind:
+          create_host_path: false
+
+volumes:
+  keyforge-data:
